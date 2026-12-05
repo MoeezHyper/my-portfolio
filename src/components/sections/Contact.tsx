@@ -1,9 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useInView } from "framer-motion";
 import { ArrowUpRight, Check, Copy, Download, Mail, MapPin } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { Reveal, SplitWords } from "@/components/ui/Reveal";
@@ -35,6 +35,8 @@ const channels = [
 
 export function Contact() {
   const [copied, setCopied] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const onScreen = useInView(sectionRef);
 
   const copy = async () => {
     try {
@@ -47,7 +49,12 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="relative overflow-hidden px-5 pb-16 pt-28 sm:px-8 sm:pt-40">
+    <section
+      id="contact"
+      ref={sectionRef}
+      data-offscreen={onScreen ? undefined : ""}
+      className="relative overflow-hidden px-5 pb-16 pt-28 sm:px-8 sm:pt-40"
+    >
       {/* backdrop */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="absolute left-1/2 top-1/3 h-[620px] w-[620px] -translate-x-1/2 rounded-full bg-[conic-gradient(from_0deg,#8b7bff,#45e3ff,#ff7ab8,#8b7bff)] opacity-20 blur-[120px] animate-spin-slow" />

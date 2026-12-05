@@ -49,6 +49,10 @@ function TagSphere({ tags, activeGroup }: { tags: Tag[]; activeGroup: string | n
     let last = { x: 0, y: 0 };
     let raf = 0;
     let visible = false;
+    // Last written values per tag: only touch the DOM when something actually changes.
+    // z-index and filter changes force re-layering/re-raster, so they are bucketed.
+    const lastZ: number[] = [];
+    const lastBlur: boolean[] = [];
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -102,9 +106,17 @@ function TagSphere({ tags, activeGroup }: { tags: Tag[]; activeGroup: string | n
         const dimmed = g && tags[i].group !== g;
         const lit = g && tags[i].group === g;
         node.style.transform = `translate(-50%, -50%) translate3d(${x2 * radius}px, ${y1 * radius}px, 0) scale(${lit ? scale * 1.15 : scale})`;
-        node.style.opacity = String(dimmed ? 0.08 : 0.18 + depth * 0.82);
-        node.style.zIndex = String(Math.round(depth * 100));
-        node.style.filter = depth < 0.35 && !lit ? `blur(${(0.35 - depth) * 4}px)` : "none";
+        node.style.opacity = (dimmed ? 0.08 : 0.18 + depth * 0.82).toFixed(2);
+        const z = Math.round(depth * 10);
+        if (z !== lastZ[i]) {
+          lastZ[i] = z;
+          node.style.zIndex = String(z);
+        }
+        const blur = depth < 0.25 && !lit;
+        if (blur !== lastBlur[i]) {
+          lastBlur[i] = blur;
+          node.style.filter = blur ? "blur(1px)" : "none";
+        }
       }
       if (visible) raf = requestAnimationFrame(frame);
     }
@@ -134,7 +146,7 @@ function TagSphere({ tags, activeGroup }: { tags: Tag[]; activeGroup: string | n
           ref={(n) => {
             els.current[i] = n;
           }}
-          className="absolute left-1/2 top-1/2 whitespace-nowrap rounded-full border bg-ink-900/70 px-3 py-1.5 text-xs font-medium backdrop-blur-sm transition-[filter] will-change-transform sm:text-sm"
+          className="absolute left-1/2 top-1/2 whitespace-nowrap rounded-full border bg-ink-900/85 px-3 py-1.5 text-xs font-medium will-change-transform sm:text-sm"
           style={{ color: t.color, borderColor: `${t.color}40` }}
         >
           {t.label}

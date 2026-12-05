@@ -1,10 +1,11 @@
 "use client";
 
-import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ArrowUpRight, Check, Play } from "lucide-react";
 import Image from "next/image";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { GithubIcon } from "@/components/ui/BrandIcons";
+import { Offscreen } from "@/components/ui/Offscreen";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
@@ -120,9 +121,9 @@ function MoreProjectCard({ project, index }: { project: Project; index: number }
             />
             <div aria-hidden className="absolute inset-0 grid-bg opacity-60 [mask-image:radial-gradient(ellipse_at_center,#000_30%,transparent_75%)]" />
             {/* render at 125% and scale down so full-size mockups fit the compact frame */}
-            <div className="absolute left-1/2 top-1/2 h-[125%] w-[125%] -translate-x-1/2 -translate-y-1/2 scale-[0.8]">
+            <Offscreen className="absolute left-1/2 top-1/2 h-[125%] w-[125%] -translate-x-1/2 -translate-y-1/2 scale-[0.8]">
               <ProjectVisualFor id={project.id} />
-            </div>
+            </Offscreen>
           </div>
           <div className="flex flex-1 flex-col p-6 sm:p-7">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -184,6 +185,13 @@ function ProjectCard({
   const scale = useTransform(progress, [start, 1], [1, targetScale]);
   const dim = useTransform(progress, [start, Math.min(start + 1 / total, 1)], [0, index === total - 1 ? 0 : 0.45]);
 
+  // In the sticky stack every card stays "in the viewport", so visibility alone can't
+  // tell which visuals are worth animating. Card i is on screen from the moment it
+  // slides in until card i+1 fully covers it, i.e. while |progress * (total - 1) - i| < 1.
+  const onScreen = (v: number) => Math.abs(v * Math.max(total - 1, 1) - index) < 1.15;
+  const [uncovered, setUncovered] = useState(() => onScreen(progress.get()));
+  useMotionValueEvent(progress, "change", (v) => setUncovered(onScreen(v)));
+
   return (
     <div className="flex items-center justify-center py-3 stack:sticky stack:top-0 stack:h-screen stack:py-0">
       <motion.article
@@ -192,13 +200,17 @@ function ProjectCard({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px 0px" }}
         transition={{ duration: 0.9, ease: easeOutExpo }}
-        className="relative flex w-full origin-top flex-col overflow-hidden rounded-[28px] border border-white/[0.08] bg-ink-850 shadow-[0_-20px_80px_-30px_rgba(0,0,0,0.9)] stack:min-h-[min(600px,82vh)]"
+        className={cn(
+          "relative flex w-full origin-top flex-col overflow-hidden rounded-[28px] border border-white/[0.08] bg-ink-850 shadow-[0_-20px_80px_-30px_rgba(0,0,0,0.9)] stack:min-h-[min(600px,82vh)]",
+          // Own compositor layer: per-frame scale changes then don't repaint the card.
+          stacked && "will-change-transform",
+        )}
       >
-        {/* accent glow */}
+        {/* accent glow: a radial gradient looks the same as a 120px blur at a fraction of the cost */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-20 -top-24 h-[420px] w-[420px] rounded-full opacity-25 blur-[120px]"
-          style={{ background: project.accent }}
+          className="pointer-events-none absolute -right-[200px] -top-[220px] h-[700px] w-[700px] opacity-25"
+          style={{ background: `radial-gradient(closest-side, ${project.accent}, ${project.accent}66 35%, transparent)` }}
         />
         <div
           aria-hidden
@@ -265,14 +277,18 @@ function ProjectCard({
               }}
             />
             <div aria-hidden className="absolute inset-0 grid-bg opacity-70 [mask-image:radial-gradient(ellipse_at_center,#000_30%,transparent_75%)]" />
-            <div className="relative h-full">
+            <Offscreen className="relative h-full" active={!stacked || uncovered}>
               <ProjectVisualFor id={project.id} />
-            </div>
+            </Offscreen>
           </div>
         </div>
 
         {stacked && (
-          <motion.div aria-hidden className="pointer-events-none absolute inset-0 bg-ink-950" style={{ opacity: dim }} />
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-ink-950 will-change-[opacity]"
+            style={{ opacity: dim }}
+          />
         )}
       </motion.article>
     </div>

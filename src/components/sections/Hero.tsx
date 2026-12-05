@@ -30,12 +30,13 @@ function Letters({ text, delay, show }: { text: string; delay: number; show: boo
   );
 }
 
-function RotatingWord({ words }: { words: string[] }) {
+function RotatingWord({ words, paused }: { words: string[]; paused: boolean }) {
   const [i, setI] = useState(0);
   useEffect(() => {
+    if (paused) return;
     const id = setInterval(() => setI((v) => (v + 1) % words.length), 2400);
     return () => clearInterval(id);
-  }, [words.length]);
+  }, [words.length, paused]);
   return (
     // Own fixed-height line so phrases of different lengths never reflow the layout.
     <span className="relative block h-[1.35em] overflow-hidden">
@@ -82,6 +83,7 @@ export function Hero() {
       id="home"
       ref={sectionRef}
       className="relative min-h-[100svh] w-full overflow-hidden"
+      data-offscreen={inView ? undefined : ""}
     >
       {/* ambient background */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -141,7 +143,7 @@ export function Hero() {
             {profile.role} building
           </span>
           <span aria-hidden>
-            <RotatingWord words={profile.rotatingWords} />
+            <RotatingWord words={profile.rotatingWords} paused={!inView} />
           </span>
         </motion.p>
 
@@ -157,26 +159,24 @@ export function Hero() {
             Download CV
           </Button>
         </motion.div>
-      </motion.div>
 
-      {/* bottom bar */}
-      <motion.div
-        {...fade(1.2)}
-        className="absolute inset-x-0 bottom-0 z-10 mx-auto flex max-w-7xl items-center justify-between px-5 pb-7 font-mono text-[11px] uppercase tracking-[0.2em] text-mist sm:px-8"
-      >
-        <a href="#about" className="flex items-center gap-3 hover:text-white">
-          <span className="relative flex h-9 w-5 justify-center rounded-full border border-white/20">
-            <motion.span
-              className="mt-1.5 h-1.5 w-1 rounded-full bg-white"
-              animate={{ y: [0, 12, 0], opacity: [1, 0.2, 1] }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-            />
-          </span>
-          <span className="hidden sm:inline">Scroll to explore</span>
-          <ArrowDown size={12} className="sm:hidden" />
-        </a>
-        <span className="hidden sm:block">{profile.location}</span>
-        <span>SaaS · Payments · AI</span>
+        {/* bottom bar: lives inside the parallax layer so it scrolls and fades with the
+            content above it; as a separate layer the content slid down over it on scroll. */}
+        <motion.div
+          {...fade(1.2)}
+          className="pointer-events-auto absolute inset-x-0 bottom-0 flex items-center justify-between px-5 pb-7 font-mono text-[11px] uppercase tracking-[0.2em] text-mist sm:px-8"
+        >
+          <a href="#about" className="flex items-center gap-3 hover:text-white">
+            <span className="relative flex h-9 w-5 justify-center rounded-full border border-white/20">
+              {/* CSS loop (compositor) rather than a Framer loop that wrote styles every frame */}
+              <span className="mt-1.5 h-1.5 w-1 rounded-full bg-white animate-scroll-dot" />
+            </span>
+            <span className="hidden sm:inline">Scroll to explore</span>
+            <ArrowDown size={12} className="sm:hidden" />
+          </a>
+          <span className="hidden sm:block">{profile.location}</span>
+          <span>SaaS · Payments · AI</span>
+        </motion.div>
       </motion.div>
     </section>
   );

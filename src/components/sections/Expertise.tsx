@@ -2,6 +2,7 @@
 
 import { Brain, Cloud, CreditCard, Server, ShieldCheck, Workflow } from "lucide-react";
 import type { ReactNode } from "react";
+import { Offscreen } from "@/components/ui/Offscreen";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
@@ -105,7 +106,7 @@ export function Expertise() {
                   <h3 className="font-display text-2xl font-semibold tracking-tight text-white">{t.title}</h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-mist">{t.body}</p>
                 </div>
-                <div className="mt-auto">{t.visual}</div>
+                <Offscreen className="mt-auto">{t.visual}</Offscreen>
               </div>
             </SpotlightCard>
           </Reveal>

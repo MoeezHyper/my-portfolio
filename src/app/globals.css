@@ -21,16 +21,25 @@
 
   --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
   --animate-spin-slow: spin 18s linear infinite;
-  --animate-pulse-dot: pulse-dot 2s ease-out infinite;
+  --animate-float: float 4.5s ease-in-out infinite;
+  --animate-scroll-dot: scroll-dot 1.8s ease-in-out infinite;
   --animate-shimmer: shimmer 3.5s linear infinite;
 
   @keyframes marquee {
     from { transform: translate3d(0, 0, 0); }
     to { transform: translate3d(-50%, 0, 0); }
   }
-  @keyframes pulse-dot {
-    0% { box-shadow: 0 0 0 0 rgb(196 255 97 / 0.6); }
-    80%, 100% { box-shadow: 0 0 0 10px rgb(196 255 97 / 0); }
+  @keyframes float {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, var(--float-amp, -6px), 0); }
+  }
+  @keyframes scroll-dot {
+    0%, 100% { transform: translateY(0); opacity: 1; }
+    50% { transform: translateY(12px); opacity: 0.2; }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.6; }
+    80%, 100% { transform: scale(4); opacity: 0; }
   }
   @keyframes shimmer {
     from { background-position: 200% 0; }
@@ -91,6 +100,105 @@ html.lenis body {
   }
 }
 
+/* Compositor-only loops for the decorative mockups (transform/opacity only, no JS per
+   frame, no layout). Each takes its timing from --dur / --delay set inline. */
+@layer utilities {
+  /* equalizer bar: element has its full height; scales down to --lo (0..1) and back */
+  .loop-eq {
+    transform-origin: center;
+    animation: loop-eq var(--dur, 1s) ease-in-out var(--delay, 0s) infinite backwards;
+  }
+  /* a track-wide wrapper that slides its child from the track's left edge to its right */
+  .loop-travel {
+    animation: loop-travel var(--dur, 1.6s) linear var(--delay, 0s) infinite backwards;
+  }
+  .loop-travel-fade {
+    animation: loop-travel-fade var(--dur, 1.6s) linear var(--delay, 0s) infinite backwards;
+  }
+  /* progress bar: full width, scales from --from to --to (0..1) along x */
+  .loop-grow-x {
+    transform-origin: left;
+    animation: loop-grow-x var(--dur, 2.4s) var(--ease, ease-in-out) var(--delay, 0s) infinite backwards;
+  }
+  .loop-slide {
+    animation: loop-slide var(--dur, 2s) linear var(--delay, 0s) infinite backwards;
+  }
+  .loop-glow {
+    animation: loop-glow var(--dur, 3s) ease-in-out var(--delay, 0s) infinite backwards;
+  }
+  .loop-sweep-y {
+    animation: loop-sweep-y var(--dur, 2.4s) linear var(--delay, 0s) infinite backwards;
+  }
+  .loop-breathe {
+    animation: loop-breathe var(--dur, 3s) ease-in-out var(--delay, 0s) infinite backwards;
+  }
+  .loop-ripple {
+    animation: loop-ripple var(--dur, 2.4s) ease-out var(--delay, 0s) infinite backwards;
+  }
+}
+
+@keyframes loop-eq {
+  0%, 100% { transform: scaleY(var(--lo, 0.3)); }
+  50% { transform: scaleY(1); }
+}
+@keyframes loop-travel {
+  0% { transform: translateX(0); opacity: 0; }
+  33% { opacity: 1; }
+  66% { opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+@keyframes loop-travel-fade {
+  0% { transform: translateX(0); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+@keyframes loop-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+@keyframes loop-glow {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+@keyframes loop-grow-x {
+  from { transform: scaleX(var(--from, 0)); }
+  to { transform: scaleX(var(--to, 1)); }
+}
+@keyframes loop-sweep-y {
+  from { transform: translateY(-10%); }
+  to { transform: translateY(100%); }
+}
+@keyframes loop-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(var(--to, 1.14)); }
+}
+@keyframes loop-ripple {
+  from { transform: scale(0.6); opacity: 0.7; }
+  to { transform: scale(1.15); opacity: 0; }
+}
+
+/* Sections flag themselves while scrolled out of view: their CSS loops stop, so a
+   background-position shimmer nobody can see no longer forces a repaint every frame. */
+[data-offscreen],
+[data-offscreen] * {
+  animation-play-state: paused !important;
+}
+
+/* Live-status dot: an expanding ring. Animated with transform/opacity on a pseudo-element
+   so it runs on the compositor; the old box-shadow keyframes repainted every frame. */
+@utility animate-pulse-dot {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: rgb(196 255 97 / 0.6);
+    animation: pulse-ring 2s ease-out infinite;
+    pointer-events: none;
+  }
+}
+
 @layer components {
   .text-gradient {
     background: linear-gradient(100deg, #ffffff 0%, #c9c2ff 35%, #8b7bff 60%, #45e3ff 100%);
@@ -125,6 +233,14 @@ html.lenis body {
     border: 1px solid rgb(255 255 255 / 0.08);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+  }
+
+  /* glass look without backdrop-filter, for chips that move every frame */
+  .glass-solid {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02)),
+      rgb(11 11 20 / 0.72);
+    border: 1px solid rgb(255 255 255 / 0.08);
   }
 
   .grid-bg {

@@ -41,11 +41,35 @@ import {
   Workflow,
   Zap,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { ProjectVisual } from "@/data/resume";
 import { BrowserFrame, PhoneFrame } from "./Frames";
 
-const loop = { repeat: Infinity, ease: "easeInOut" as const };
+/** Inline CSS custom properties for the `loop-*` keyframe utilities in globals.css. */
+const vars = (v: Record<string, string | number>) => v as CSSProperties;
+
+/** A dot that travels the full width of its (relative) track, on the compositor. */
+function TrackDot({
+  className,
+  dur,
+  delay = 0,
+  fade = "in-out",
+}: {
+  className: string;
+  dur: number;
+  delay?: number;
+  fade?: "in-out" | "peak";
+}) {
+  return (
+    <span
+      aria-hidden
+      className={`absolute inset-0 ${fade === "peak" ? "loop-travel-fade" : "loop-travel"}`}
+      style={vars({ "--dur": `${dur}s`, "--delay": `${delay}s` })}
+    >
+      <span className={`absolute left-0 top-1/2 -translate-y-1/2 rounded-full ${className}`} />
+    </span>
+  );
+}
 
 function useTyping(text: string, speed = 45, pause = 1800) {
   const [n, setN] = useState(0);
@@ -80,15 +104,15 @@ function Float({
   delay?: number;
   amp?: number;
 }) {
+  // CSS keyframes run on the compositor; a Framer loop per chip ran on the main thread.
   return (
-    <motion.div
+    <div
       data-chip
-      className={className}
-      animate={{ y: [0, -amp, 0] }}
-      transition={{ duration: 4.5, delay, ...loop }}
+      className={`animate-float ${className ?? ""}`}
+      style={{ "--float-amp": `${-amp}px`, animationDelay: `${delay}s` } as CSSProperties}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -307,13 +331,13 @@ function TazmimVisual() {
 
       <ChipRow>
         <Float amp={3} delay={1.2}>
-          <div className="glass flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
+          <div className="glass-solid flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
             <ShieldCheck size={14} className="text-cyan" />
             <span className="text-white/80">Signed in with Google</span>
           </div>
         </Float>
         <Float amp={3} delay={0.4}>
-          <div className="glass flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
+          <div className="glass-solid flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
             <BadgeCheck size={14} className="text-lime" />
             <span className="font-semibold text-white">Pro plan active</span>
             <span className="text-white/50">via Stripe</span>
@@ -328,18 +352,16 @@ function TazmimVisual() {
 function Waveform() {
   return (
     <div className="flex h-6 items-center gap-[2px]">
-      {Array.from({ length: 22 }).map((_, i) => (
-        <motion.span
-          key={i}
-          className="w-[2px] rounded-full bg-cyan"
-          animate={{ height: [4, 6 + ((i * 7) % 18), 4] }}
-          transition={{
-            duration: 0.9 + (i % 4) * 0.15,
-            delay: i * 0.04,
-            ...loop,
-          }}
-        />
-      ))}
+      {Array.from({ length: 22 }).map((_, i) => {
+        const h = 6 + ((i * 7) % 18);
+        return (
+          <span
+            key={i}
+            className="loop-eq w-[2px] rounded-full bg-cyan"
+            style={vars({ height: h, "--lo": 4 / h, "--dur": `${0.9 + (i % 4) * 0.15}s`, "--delay": `${i * 0.04}s` })}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -360,26 +382,19 @@ function AnimalVisual() {
                 strokeWidth={1.1}
               />
               {/* detection box */}
-              <motion.div
-                className="absolute rounded-md border-2 border-cyan"
-                animate={{
-                  left: ["22%", "18%", "22%"],
-                  top: ["28%", "25%", "28%"],
-                  width: ["56%", "64%", "56%"],
-                  height: ["42%", "48%", "42%"],
-                }}
-                transition={{ duration: 3, ...loop }}
+              {/* grows 56%x42% -> 64%x48% about its own centre: a scale, not a relayout */}
+              <div
+                className="loop-breathe absolute left-[22%] top-[28%] h-[42%] w-[56%] rounded-md border-2 border-cyan"
+                style={vars({ "--dur": "3s", "--to": 1.14 })}
               >
                 <span className="absolute -top-4 left-0 whitespace-nowrap rounded-sm bg-cyan px-1 font-mono text-[8px] font-bold text-ink-950">
                   golden_retriever 0.94
                 </span>
-              </motion.div>
+              </div>
               {/* scan line */}
-              <motion.div
-                className="absolute inset-x-0 h-8 bg-gradient-to-b from-transparent via-cyan/25 to-transparent"
-                animate={{ top: ["-10%", "100%"] }}
-                transition={{ duration: 2.4, repeat: Infinity, ease: "linear" }}
-              />
+              <div className="loop-sweep-y absolute inset-0" style={vars({ "--dur": "2.4s" })}>
+                <div className="h-8 bg-gradient-to-b from-transparent via-cyan/25 to-transparent" />
+              </div>
               <div className="absolute inset-x-2 bottom-2 flex gap-1">
                 {["Breed", "Emotion", "Disease"].map((t, i) => (
                   <motion.span
@@ -402,10 +417,9 @@ function AnimalVisual() {
                 <span className="text-lime">Healthy</span>
               </div>
               <div className="h-1 overflow-hidden rounded bg-white/10">
-                <motion.div
-                  className="h-full bg-gradient-to-r from-cyan to-lime"
-                  animate={{ width: ["0%", "88%"] }}
-                  transition={{ duration: 2.4, repeat: Infinity }}
+                <div
+                  className="loop-grow-x h-full w-full bg-gradient-to-r from-cyan to-lime"
+                  style={vars({ "--to": 0.88, "--dur": "2.4s" })}
                 />
               </div>
               <div className="flex justify-between pt-1 text-white/50">
@@ -423,7 +437,7 @@ function AnimalVisual() {
             className="@min-[560px]:absolute @min-[560px]:left-6 @min-[560px]:top-8"
             delay={0.2}
           >
-            <div className="glass rounded-xl px-3 py-2 text-[10px]">
+            <div className="glass-solid rounded-xl px-3 py-2 text-[10px]">
               <div className="mb-1 flex items-center gap-1.5 text-white/70">
                 <AudioLines size={12} className="text-cyan" /> YAMNet audio
               </div>
@@ -437,7 +451,7 @@ function AnimalVisual() {
             className="@min-[560px]:absolute @min-[560px]:bottom-10 @min-[560px]:left-8"
             delay={1}
           >
-            <div className="glass flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
+            <div className="glass-solid flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
               <MapPin size={13} className="text-rose" />
               <div>
                 <p className="font-semibold text-white">Rescue case opened</p>
@@ -449,7 +463,7 @@ function AnimalVisual() {
             className="@min-[560px]:absolute @min-[560px]:right-6 @min-[560px]:top-1/3"
             delay={0.7}
           >
-            <div className="glass flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
+            <div className="glass-solid flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
               <FileText size={13} className="text-lime" />
               <div>
                 <p className="font-semibold text-white">OCR record</p>
@@ -520,16 +534,9 @@ function MemecoinVisual() {
             <span className="font-mono text-white/80">{q.time}</span>
             <span className={`flex items-center gap-1 ${q.color}`}>
               {q.status === "Generating" ? (
-                <motion.span
-                  animate={{ rotate: 360 }}
-                  transition={{
-                    duration: 1.5,
-                    repeat: Infinity,
-                    ease: "linear",
-                  }}
-                >
+                <span className="inline-flex animate-[spin_1.5s_linear_infinite]">
                   <Sparkles size={10} />
-                </motion.span>
+                </span>
               ) : (
                 <CircleCheck size={10} />
               )}
@@ -595,7 +602,7 @@ function ZenBugVisual() {
 
           {/* widget */}
           <motion.div
-            className="absolute bottom-3 right-3 w-[140px] rounded-xl border border-white/10 bg-ink-800/95 p-2.5 shadow-2xl backdrop-blur"
+            className="absolute bottom-3 right-3 w-[140px] rounded-xl border border-white/10 bg-ink-800/95 p-2.5 shadow-2xl"
             animate={{ y: [8, 0, 0, 8], opacity: [0, 1, 1, 0] }}
             transition={{
               duration: 4,
@@ -622,7 +629,7 @@ function ZenBugVisual() {
       <ChipRow className="max-w-[460px] justify-center">
         <motion.div
           data-chip
-          className="glass flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]"
+          className="glass-solid flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]"
           animate={{ opacity: [0, 0, 1, 1, 0], y: [6, 6, 0, 0, -4] }}
           transition={{
             duration: 4,
@@ -718,12 +725,12 @@ function ShoplifyVisual() {
       </BrowserFrame>
       <ChipRow className="max-w-[460px]">
         <Float amp={3} delay={0.6}>
-          <div className="glass flex items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white">
+          <div className="glass-solid flex items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white">
             <Lock size={11} className="text-lime" /> Secure checkout
           </div>
         </Float>
         <Float amp={3} delay={1.1}>
-          <div className="glass flex items-center gap-3 rounded-xl px-3 py-2 text-[10px] text-white/60">
+          <div className="glass-solid flex items-center gap-3 rounded-xl px-3 py-2 text-[10px] text-white/60">
             <span>
               Items <span className="text-white">{count}</span>
             </span>
@@ -770,13 +777,7 @@ function Node({
 }
 
 function Packet({ delay }: { delay: number }) {
-  return (
-    <motion.span
-      className="absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-amber shadow-[0_0_10px_#ffb86b]"
-      animate={{ left: ["0%", "100%"], opacity: [0, 1, 1, 0] }}
-      transition={{ duration: 1.6, delay, repeat: Infinity, ease: "linear" }}
-    />
-  );
+  return <TrackDot className="h-1.5 w-1.5 bg-amber shadow-[0_0_10px_#ffb86b]" dur={1.6} delay={delay} />;
 }
 
 function Wire() {
@@ -918,17 +919,7 @@ function InfluencerVisual() {
       {/* engine link */}
       <div className="relative hidden h-px w-24 bg-gradient-to-r from-amber/50 via-white/30 to-rose/50 sm:block lg:w-28">
         {[0, 0.9].map((d) => (
-          <motion.span
-            key={d}
-            className="absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_10px_#fff]"
-            animate={{ left: ["0%", "100%"], opacity: [0, 1, 0] }}
-            transition={{
-              duration: 1.8,
-              delay: d,
-              repeat: Infinity,
-              ease: "linear",
-            }}
-          />
+          <TrackDot key={d} className="h-1.5 w-1.5 bg-white shadow-[0_0_10px_#fff]" dur={1.8} delay={d} fade="peak" />
         ))}
         <span className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-rose/40 bg-ink-850 text-rose shadow-[0_0_24px_rgba(255,122,184,0.4)]">
           <Handshake size={15} />
@@ -982,13 +973,10 @@ function InfluencerVisual() {
       </div>
 
       <Float className="absolute left-6 top-5 hidden sm:block" delay={0.3}>
-        <div className="glass flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[9px] text-white/80">
-          <motion.span
-            animate={{ rotate: 360 }}
-            transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-          >
+        <div className="glass-solid flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[9px] text-white/80">
+          <span className="inline-flex animate-[spin_2s_linear_infinite]">
             <Sparkles size={10} className="text-rose" />
-          </motion.span>
+          </span>
           Creator discovery · per city
         </div>
       </Float>
@@ -996,7 +984,7 @@ function InfluencerVisual() {
         className="absolute bottom-5 right-3 hidden sm:right-6 sm:block"
         delay={1.1}
       >
-        <div className="glass flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
+        <div className="glass-solid flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
           <CircleCheck size={13} className="text-lime" />
           <div>
             <p className="font-semibold text-white">Deal accepted</p>
@@ -1039,16 +1027,10 @@ function VoiceVisual() {
       {/* orb */}
       <div className="relative flex h-36 w-36 shrink-0 items-center justify-center sm:h-44 sm:w-44">
         {[0, 1, 2].map((r) => (
-          <motion.span
+          <span
             key={r}
-            className="absolute inset-0 rounded-full border border-cyan/30"
-            animate={{ scale: [0.6, 1.15], opacity: [0.7, 0] }}
-            transition={{
-              duration: 2.4,
-              delay: r * 0.8,
-              repeat: Infinity,
-              ease: "easeOut",
-            }}
+            className="loop-ripple absolute inset-0 rounded-full border border-cyan/30"
+            style={vars({ "--dur": "2.4s", "--delay": `${r * 0.8}s` })}
           />
         ))}
         <motion.div
@@ -1060,18 +1042,16 @@ function VoiceVisual() {
           transition={{ duration: 1.2, repeat: Infinity }}
         >
           <div className="flex h-7 items-center gap-[3px]">
-            {Array.from({ length: 7 }).map((_, i) => (
-              <motion.span
-                key={i}
-                className="w-[3px] rounded-full bg-white"
-                animate={{ height: [6, 10 + ((i * 5) % 16), 6] }}
-                transition={{
-                  duration: 0.7 + (i % 3) * 0.15,
-                  delay: i * 0.06,
-                  repeat: Infinity,
-                }}
-              />
-            ))}
+            {Array.from({ length: 7 }).map((_, i) => {
+              const h = 10 + ((i * 5) % 16);
+              return (
+                <span
+                  key={i}
+                  className="loop-eq w-[3px] rounded-full bg-white"
+                  style={vars({ height: h, "--lo": 6 / h, "--dur": `${0.7 + (i % 3) * 0.15}s`, "--delay": `${i * 0.06}s` })}
+                />
+              );
+            })}
           </div>
         </motion.div>
       </div>
@@ -1159,7 +1139,7 @@ function GixiVisual() {
         <div className="relative overflow-hidden p-4">
           <div
             aria-hidden
-            className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-lime/15 blur-3xl"
+            className="absolute -right-16 -top-16 h-52 w-52 rounded-full bg-[radial-gradient(closest-side,rgb(196_255_97/0.15),transparent)]"
           />
           <div className="mb-4 flex items-center justify-between">
             <span className="font-display text-[12px] font-bold tracking-tight text-white">
@@ -1184,11 +1164,10 @@ function GixiVisual() {
           {/* workflow */}
           <div className="relative mt-4 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
             <div className="absolute inset-x-8 top-1/2 h-px -translate-y-1/2 bg-white/10" />
-            <motion.span
-              className="absolute top-1/2 h-1 w-6 -translate-y-1/2 rounded-full bg-gradient-to-r from-transparent via-lime to-transparent"
-              animate={{ left: ["6%", "88%"] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: "linear" }}
-            />
+            {/* track spans 6%..88% so translateX(100%) lands where left:88% did */}
+            <span aria-hidden className="loop-slide absolute inset-y-0 left-[6%] right-[12%]" style={vars({ "--dur": "2.2s" })}>
+              <span className="absolute left-0 top-1/2 h-1 w-6 -translate-y-1/2 rounded-full bg-gradient-to-r from-transparent via-lime to-transparent" />
+            </span>
             {flow.map((f, i) => (
               <motion.span
                 key={f}
@@ -1232,12 +1211,12 @@ function GixiVisual() {
 
       <ChipRow>
         <Float amp={3} delay={0.2}>
-          <div className="glass flex items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] text-white/80">
+          <div className="glass-solid flex items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] text-white/80">
             <CalendarCheck size={12} className="text-lime" /> Call booked
           </div>
         </Float>
         <Float amp={3} delay={0.8}>
-          <div className="glass flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
+          <div className="glass-solid flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
             <span className="flex gap-0.5 text-amber">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} size={9} className="fill-amber" />
@@ -1283,7 +1262,7 @@ function NilVisual() {
     <div className="relative flex h-full flex-col items-center justify-center gap-4 p-5 sm:p-8">
       <BrowserFrame url="portal.orenyxnilengine.com/deals" className="w-full max-w-[520px]">
         <div className="relative overflow-hidden p-4">
-          <div aria-hidden className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#ffd166]/15 blur-3xl" />
+          <div aria-hidden className="absolute -right-[4.5rem] -top-[4.5rem] h-52 w-52 rounded-full bg-[radial-gradient(closest-side,rgb(255_209_102/0.15),transparent)]" />
           <div className="flex items-center justify-between">
             <span className="font-display text-[12px] font-bold text-white">
               NIL <span className="text-[#ffd166]">Engine</span>
@@ -1352,14 +1331,14 @@ function NilVisual() {
 
       <ChipRow>
         <Float amp={3} delay={0.3}>
-          <div className="glass flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
+          <div className="glass-solid flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
             <Repeat2 size={13} className="text-[#ffd166]" />
             <span className="text-white/70">Retry outbox</span>
             <span className={`font-mono font-semibold ${box.color}`}>{box.label}</span>
           </div>
         </Float>
         <Float amp={3} delay={1}>
-          <div className="glass flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
+          <div className="glass-solid flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
             <ShieldCheck size={13} className="text-lime" />
             <span className="font-semibold text-white">Audit trail</span>
             <span className="text-white/50">every step logged</span>
@@ -1430,13 +1409,9 @@ function EngineVisual() {
                     sk_live_••••{keySuffixes[keyStep]}
                   </motion.span>
                 </AnimatePresence>
-                <motion.span
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 2.6, repeat: Infinity, ease: "linear" }}
-                  className="text-[#5eead4]"
-                >
+                <span className="inline-flex animate-[spin_2.6s_linear_infinite] text-[#5eead4]">
                   <Repeat2 size={10} />
-                </motion.span>
+                </span>
               </div>
             </div>
 
@@ -1445,10 +1420,9 @@ function EngineVisual() {
                 Audit export <span className="font-mono text-[8px] text-white/40">streaming</span>
               </p>
               <div className="mt-1.5 h-1 overflow-hidden rounded bg-white/10">
-                <motion.div
-                  className="h-full bg-gradient-to-r from-[#5eead4] to-cyan"
-                  animate={{ width: ["0%", "100%"] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                <div
+                  className="loop-grow-x h-full w-full bg-gradient-to-r from-[#5eead4] to-cyan"
+                  style={vars({ "--dur": "3s", "--ease": "linear" })}
                 />
               </div>
             </div>
@@ -1458,13 +1432,13 @@ function EngineVisual() {
 
       <ChipRow>
         <Float amp={3} delay={0.4}>
-          <div className="glass flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
+          <div className="glass-solid flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
             <ShieldCheck size={13} className="text-[#5eead4]" />
             <span className="font-semibold text-white">RLS on every table</span>
           </div>
         </Float>
         <Float amp={3} delay={1.1}>
-          <div className="glass flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
+          <div className="glass-solid flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
             <Sparkles size={13} className="text-violet" />
             <span className="text-white/70">Engagement → Claude lead scoring</span>
           </div>
@@ -1507,11 +1481,7 @@ function FieldServiceVisual() {
 
         {/* handoff */}
         <div className="relative h-px flex-1 bg-gradient-to-r from-[#60a5fa]/50 to-white/20">
-          <motion.span
-            className="absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[#60a5fa] shadow-[0_0_10px_#60a5fa]"
-            animate={{ left: ["0%", "100%"], opacity: [0, 1, 0] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "linear" }}
-          />
+          <TrackDot className="h-1.5 w-1.5 bg-[#60a5fa] shadow-[0_0_10px_#60a5fa]" dur={1.6} fade="peak" />
         </div>
 
         {/* job */}
@@ -1544,13 +1514,13 @@ function FieldServiceVisual() {
 
       <ChipRow>
         <Float amp={3} delay={0.2}>
-          <div className="glass flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
+          <div className="glass-solid flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
             <Bot size={13} className="text-[#60a5fa]" />
             <span className="text-white/75">AI scheduling bot · Google Calendar</span>
           </div>
         </Float>
         <Float amp={3} delay={0.9}>
-          <div className="glass flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
+          <div className="glass-solid flex items-center gap-2 rounded-xl px-3 py-2 text-[10px]">
             <CircleCheck size={13} className="text-lime" />
             <span className="font-semibold text-white">Voice call → job</span>
           </div>

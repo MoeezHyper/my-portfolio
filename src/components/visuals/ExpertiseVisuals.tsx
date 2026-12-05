@@ -2,7 +2,9 @@
 
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { Brain, Database, Lock, Send, Sparkles, Zap } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+
+const vars = (v: Record<string, string | number>) => v as CSSProperties;
 
 /* ---------- Backend: live API log terminal ---------- */
 const logs = [
@@ -354,18 +356,14 @@ export function PaymentsVisual() {
         <p className="font-mono text-[9px] text-white/70">stripe · subscription</p>
       </motion.div>
       <motion.div
-        className="absolute right-0 top-6 w-[130px] rounded-xl border border-white/10 bg-ink-800/90 p-3 text-[10px] backdrop-blur"
+        className="absolute right-0 top-6 w-[130px] rounded-xl border border-white/10 bg-ink-800/95 p-3 text-[10px]"
         animate={{ y: [0, 4, 0] }}
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
       >
         <p className="text-white/50">Pro plan</p>
         <p className="font-display text-lg font-semibold text-white">Active</p>
         <div className="mt-1.5 h-1 overflow-hidden rounded bg-white/10">
-          <motion.div
-            className="h-full bg-lime"
-            animate={{ width: ["10%", "100%"] }}
-            transition={{ duration: 2.5, repeat: Infinity }}
-          />
+          <div className="loop-grow-x h-full w-full bg-lime" style={vars({ "--from": 0.1, "--dur": "2.5s" })} />
         </div>
       </motion.div>
     </div>
@@ -386,24 +384,30 @@ export function PipelineVisual() {
     <div className="relative flex items-center justify-between gap-2 py-4">
       <div className="absolute inset-x-6 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-violet/40 via-cyan/40 to-lime/40" />
       {[0, 1, 2].map((i) => (
-        <motion.span
+        // track spans 4%..92%, so translateX(100%) ends where left:92% did
+        <span
           key={i}
-          className="absolute top-1/2 h-1.5 w-8 -translate-y-1/2 rounded-full bg-gradient-to-r from-transparent via-white to-transparent"
-          initial={{ left: "4%" }}
-          animate={{ left: ["4%", "92%"] }}
-          transition={{ duration: 3, repeat: Infinity, delay: i, ease: "linear" }}
-        />
+          aria-hidden
+          className="loop-slide absolute inset-y-0 left-[4%] right-[8%]"
+          style={vars({ "--dur": "3s", "--delay": `${i}s` })}
+        >
+          <span className="absolute left-0 top-1/2 h-1.5 w-8 -translate-y-1/2 rounded-full bg-gradient-to-r from-transparent via-white to-transparent" />
+        </span>
       ))}
       {stages.map((s, i) => (
         <div key={s.label} className="relative z-10 flex flex-col items-center gap-2">
-          <motion.div
-            className="flex h-11 w-11 items-center justify-center rounded-2xl border bg-ink-850 sm:h-14 sm:w-14"
+          <div
+            className="relative flex h-11 w-11 items-center justify-center rounded-2xl border bg-ink-850 sm:h-14 sm:w-14"
             style={{ borderColor: `${s.color}55`, color: s.color }}
-            animate={{ boxShadow: [`0 0 0px ${s.color}00`, `0 0 24px ${s.color}66`, `0 0 0px ${s.color}00`] }}
-            transition={{ duration: 3, repeat: Infinity, delay: i * 0.6 }}
           >
+            {/* static glow faded in and out: opacity runs on the compositor; box-shadow keyframes repainted */}
+            <span
+              aria-hidden
+              className="loop-glow pointer-events-none absolute inset-0 rounded-[inherit]"
+              style={vars({ boxShadow: `0 0 24px ${s.color}66`, "--dur": "3s", "--delay": `${i * 0.6}s` })}
+            />
             <s.icon size={18} />
-          </motion.div>
+          </div>
           <span className="font-mono text-[10px] text-white/60">{s.label}</span>
         </div>
       ))}
