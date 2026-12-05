@@ -33,7 +33,6 @@ import {
   Repeat2,
   Server,
   ShieldCheck,
-  ShoppingCart,
   Sparkles,
   Star,
   Users,
@@ -641,104 +640,6 @@ function ZenBugVisual() {
           <span className="font-semibold text-white">Ticket #482 created</span>
           <span className="text-white/50">screenshot + metadata stored</span>
         </motion.div>
-      </ChipRow>
-    </div>
-  );
-}
-
-/* ================= Shoplify: e-commerce ================= */
-const products = [
-  { name: "Aero Runner", price: "$129", g: "from-amber to-rose" },
-  { name: "Nimbus Hoodie", price: "$79", g: "from-violet to-cyan" },
-  { name: "Pulse Watch", price: "$249", g: "from-cyan to-lime" },
-  { name: "Echo Buds", price: "$99", g: "from-rose to-violet" },
-];
-
-function ShoplifyVisual() {
-  const [count, setCount] = useState(2);
-  useEffect(() => {
-    const id = setInterval(() => setCount((c) => (c >= 5 ? 2 : c + 1)), 1600);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <div className="relative flex h-full flex-col items-center justify-center gap-3 p-5">
-      <BrowserFrame url="shoplify.store" className="w-full max-w-[460px]">
-        <div className="p-3.5">
-          <div className="mb-3 flex items-center justify-between">
-            <span className="font-display text-sm font-bold text-white">
-              shoplify.
-            </span>
-            <div className="relative text-white/80">
-              <ShoppingCart size={15} />
-              <motion.span
-                key={count}
-                initial={{ scale: 0.4 }}
-                animate={{ scale: 1 }}
-                className="absolute -right-2 -top-2 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber text-[8px] font-bold text-ink-950"
-              >
-                {count}
-              </motion.span>
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {products.map((p, i) => (
-              <div
-                key={p.name}
-                className="rounded-lg border border-white/[0.07] bg-white/[0.03] p-1.5"
-              >
-                <motion.div
-                  className={`aspect-square rounded-md bg-gradient-to-br ${p.g}`}
-                  animate={{ opacity: [0.75, 1, 0.75] }}
-                  transition={{ duration: 3, delay: i * 0.4, repeat: Infinity }}
-                />
-                <p className="mt-1.5 truncate text-[8px] text-white/80">
-                  {p.name}
-                </p>
-                <div className="flex items-center justify-between">
-                  <p className="text-[9px] font-semibold text-white">
-                    {p.price}
-                  </p>
-                  <Star size={7} className="fill-amber text-amber" />
-                </div>
-                <motion.div
-                  className="mt-1 rounded py-0.5 text-center text-[7px] text-white"
-                  // Explicit rgba on both sides: Motion can't animate the oklab() colors Tailwind v4 emits.
-                  initial={{ backgroundColor: "rgba(255,255,255,0.1)" }}
-                  animate={{
-                    backgroundColor:
-                      i === count % 4
-                        ? [
-                            "rgba(255,255,255,0.1)",
-                            "rgba(255,184,107,0.9)",
-                            "rgba(255,255,255,0.1)",
-                          ]
-                        : "rgba(255,255,255,0.1)",
-                  }}
-                  transition={{ duration: 0.8 }}
-                >
-                  Add to cart
-                </motion.div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </BrowserFrame>
-      <ChipRow className="max-w-[460px]">
-        <Float amp={3} delay={0.6}>
-          <div className="glass-solid flex items-center gap-1.5 rounded-xl px-3 py-2 text-[10px] font-semibold text-white">
-            <Lock size={11} className="text-lime" /> Secure checkout
-          </div>
-        </Float>
-        <Float amp={3} delay={1.1}>
-          <div className="glass-solid flex items-center gap-3 rounded-xl px-3 py-2 text-[10px] text-white/60">
-            <span>
-              Items <span className="text-white">{count}</span>
-            </span>
-            <span>
-              Session <span className="text-lime">verified</span>
-            </span>
-          </div>
-        </Float>
       </ChipRow>
     </div>
   );
@@ -1541,7 +1442,6 @@ const map: Record<ProjectVisual, () => React.JSX.Element> = {
   animal: AnimalVisual,
   memecoin: MemecoinVisual,
   zenbug: ZenBugVisual,
-  shoplify: ShoplifyVisual,
   aws: AwsVisual,
 };
 

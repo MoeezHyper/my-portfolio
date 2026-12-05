@@ -4,10 +4,8 @@ import {
   animate,
   motion,
   useInView,
-  useMotionTemplate,
   useMotionValue,
   useScroll,
-  useSpring,
   useTransform,
   type MotionValue,
 } from "framer-motion";
@@ -86,35 +84,9 @@ function Counter({ value, suffix }: { value: number; suffix: string }) {
 }
 
 function IdCard() {
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const gx = useMotionValue(50);
-  const gy = useMotionValue(50);
-  const srx = useSpring(rx, { stiffness: 150, damping: 18 });
-  const sry = useSpring(ry, { stiffness: 150, damping: 18 });
-  const sheen = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,0.22), transparent 45%)`;
-
   return (
-    <div className="[perspective:1200px]">
-      <motion.div
-        className="group relative aspect-[3/4] w-full max-w-sm overflow-hidden rounded-[28px] border border-white/10 bg-ink-800 p-7 shadow-[0_40px_100px_-40px_rgba(0,0,0,0.9)] [transform-style:preserve-3d]"
-        style={{ rotateX: srx, rotateY: sry }}
-        onPointerMove={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width;
-          const py = (e.clientY - r.top) / r.height;
-          ry.set((px - 0.5) * 22);
-          rx.set(-(py - 0.5) * 22);
-          gx.set(px * 100);
-          gy.set(py * 100);
-        }}
-        onPointerLeave={() => {
-          rx.set(0);
-          ry.set(0);
-          gx.set(50);
-          gy.set(50);
-        }}
-      >
+    <div>
+      <div className="relative aspect-[3/4] w-full max-w-sm overflow-hidden rounded-[28px] border border-white/10 bg-ink-800 p-7 shadow-[0_40px_100px_-40px_rgba(0,0,0,0.9)]">
         {/* Head-and-shoulders crop via an oversized layout box (not a CSS scale), so the
             browser gets a source sized for the rendered pixels and never upscales a bitmap. */}
         <div className="absolute left-[-12%] top-[-24%] h-[145%] w-[145%]">
@@ -130,13 +102,8 @@ function IdCard() {
         {/* legibility gradients only where text sits; face stays untouched */}
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink-950 from-5% via-ink-950/60 via-35% to-transparent to-65%" />
         <div aria-hidden className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink-950/45 to-transparent" />
-        <motion.div
-          aria-hidden
-          className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-          style={{ background: sheen }}
-        />
 
-        <div className="relative flex h-full flex-col justify-end [transform:translateZ(40px)]">
+        <div className="relative flex h-full flex-col justify-end">
           <div>
             <p className="font-display text-3xl font-semibold tracking-tight text-white">{profile.name}</p>
             <p className="mt-1 text-sm text-white/80">{profile.role}</p>
@@ -159,7 +126,7 @@ function IdCard() {
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

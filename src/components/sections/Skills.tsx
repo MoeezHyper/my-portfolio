@@ -171,8 +171,11 @@ export function Skills() {
         description="Drag the sphere, or hover a category to light up its tools."
       />
 
-      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-        <Reveal className="mx-auto w-full max-w-[580px]">
+      <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+        {/* Desktop: the sphere stays pinned (vertically centred, below the navbar) while the
+            category list scrolls past, so hovering any category visibly lights up its tools.
+            Its size is capped by viewport height so it always fits on short screens. */}
+        <Reveal className="mx-auto w-full max-w-[580px] lg:sticky lg:top-[max(6rem,calc(50svh-290px))] lg:max-w-[min(580px,calc(100svh-8rem))]">
           <TagSphere tags={tags} activeGroup={activeGroup} />
         </Reveal>
 

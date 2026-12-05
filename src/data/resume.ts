@@ -170,7 +170,6 @@ export type ProjectVisual =
   | "animal"
   | "memecoin"
   | "zenbug"
-  | "shoplify"
   | "aws";
 
 /**
@@ -374,16 +373,6 @@ export const moreProjects: Project[] = [
     stack: ["React", "Node.js", "OpenAI API", "X API", "Redis"],
     accent: "#ff7ab8",
   },
-  {
-    id: "shoplify",
-    title: "Shoplify",
-    category: "E-commerce",
-    context: "Full-stack build",
-    description: "A full-stack store with catalogue, cart, checkout and secure sessions, tuned with optimized queries.",
-    highlights: [],
-    stack: ["React", "Node.js", "MongoDB", "Tailwind CSS"],
-    accent: "#ffb86b",
-  },
 ];
 
 export type SkillGroup = { title: string; color: string; items: string[] };
@@ -471,41 +460,40 @@ export const skillGroups: SkillGroup[] = [
   },
 ];
 
-export const education = [
-  {
-    degree: "BS Computer Science",
-    school: "SZABIST University Islamabad",
-    grade: "CGPA 3.6 / 4.0",
-    courses: [
-      "Data Structures & Algorithms",
-      "Database Systems",
-      "Object Oriented Programming",
-      "Computer Networks",
-      "Operating Systems",
-      "Parallel & Distributed Computing",
-      "Artificial Intelligence",
-    ],
-  },
-  {
-    degree: "O & A Levels",
-    school: "The City School",
-    grade: "",
-    courses: [],
-  },
-];
+/** The degree is shown as the feature; schooling before it is a one-line footnote. */
+export const degree = {
+  title: "BS Computer Science",
+  school: "SZABIST University Islamabad",
+  gpa: "3.6",
+  gpaScale: "4.0",
+  courses: [
+    "Data Structures & Algorithms",
+    "Database Systems",
+    "Object Oriented Programming",
+    "Computer Networks",
+    "Operating Systems",
+    "Parallel & Distributed Computing",
+    "Artificial Intelligence",
+  ],
+};
 
+export const priorSchooling = { title: "O & A Levels", school: "The City School" };
+
+/** Programs are shown in full; short online courses are grouped by provider. */
 export const certifications = [
   {
-    title: "National AI Training Bootcamp: Datacenter Infrastructure & Solutions",
+    title: "National AI Training Bootcamp",
+    detail: "Datacenter Infrastructure & Solutions",
     issuer: "Pakistan Software Export Board (PSEB) · Indus AI Week",
   },
   {
-    title: "Artificial Intelligence & Data Science Technical Training",
+    title: "Artificial Intelligence & Data Science",
+    detail: "Technical Training",
     issuer: "SZABIST Islamabad",
   },
-  { title: "JavaScript", issuer: "Codecademy" },
-  { title: "Python for Programmers", issuer: "Codecademy" },
 ];
+
+export const courses = { provider: "Codecademy", items: ["JavaScript", "Python for Programmers"] };
 
 export const navLinks = [
   { id: "about", label: "About" },
