@@ -52,7 +52,7 @@ export function Preloader() {
             <>
               <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.25em] text-mist">
                 <span>{profile.name}</span>
-                <span>Portfolio © {new Date().getFullYear()}</span>
+                <span>Portfolio &copy; {new Date().getFullYear()}</span>
               </div>
     
               <div className="flex flex-col items-start gap-4">

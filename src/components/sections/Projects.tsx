@@ -295,7 +295,7 @@ function ProjectCard({
 export function Projects() {
   const container = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: container, offset: ["start start", "end end"] });
-  const stacked = useMediaQuery("(min-width: 1024px) and (min-height: 760px)");
+  const stacked = useMediaQuery("(min-width: 1024px) and (min-height: 640px)");
 
   return (
     <section id="work" className="relative py-28 sm:py-36">

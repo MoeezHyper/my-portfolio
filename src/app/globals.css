@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Desktop-and-tall-enough screens get the sticky stacking project cards */
-@custom-variant stack (@media (min-width: 1024px) and (min-height: 760px));
+@custom-variant stack (@media (min-width: 1024px) and (min-height: 640px));
 
 /* Wide-but-short desktop viewports (e.g. 1080p with 125% display scaling) */
 @custom-variant short (@media (min-width: 1024px) and (max-height: 820px));

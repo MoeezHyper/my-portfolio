@@ -382,18 +382,21 @@ const stages = [
 export function PipelineVisual() {
   return (
     <div className="relative flex items-center justify-between gap-2 py-4">
-      <div className="absolute inset-x-6 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-violet/40 via-cyan/40 to-lime/40" />
-      {[0, 1, 2].map((i) => (
-        // track spans 4%..92%, so translateX(100%) ends where left:92% did
-        <span
-          key={i}
-          aria-hidden
-          className="loop-slide absolute inset-y-0 left-[4%] right-[8%]"
-          style={vars({ "--dur": "3s", "--delay": `${i}s` })}
-        >
-          <span className="absolute left-0 top-1/2 h-1.5 w-8 -translate-y-1/2 rounded-full bg-gradient-to-r from-transparent via-white to-transparent" />
-        </span>
-      ))}
+      {/* track matches the icon row (py-4 offset, icon height) so the line runs through
+          the icon centres, not the centre of icon + label */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-4 h-11 sm:h-14">
+        <div className="absolute inset-x-6 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-violet/40 via-cyan/40 to-lime/40" />
+        {[0, 1, 2].map((i) => (
+          // track spans 4%..92%, so translateX(100%) ends where left:92% did
+          <span
+            key={i}
+            className="loop-slide absolute inset-y-0 left-[4%] right-[8%]"
+            style={vars({ "--dur": "3s", "--delay": `${i}s` })}
+          >
+            <span className="absolute left-0 top-1/2 h-1.5 w-8 -translate-y-1/2 rounded-full bg-gradient-to-r from-transparent via-white to-transparent" />
+          </span>
+        ))}
+      </div>
       {stages.map((s, i) => (
         <div key={s.label} className="relative z-10 flex flex-col items-center gap-2">
           <div
