@@ -82,7 +82,7 @@ export function Navbar() {
             }}
             className="group flex items-center gap-2.5 pl-1"
           >
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-violet to-cyan font-display text-sm font-bold text-ink-950">
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white font-display text-sm font-bold text-ink-950">
               AM
             </span>
             <span className="hidden font-display text-sm font-semibold tracking-tight sm:block">

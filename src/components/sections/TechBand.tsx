@@ -15,7 +15,7 @@ function Row({ items, outline }: { items: string[]; outline?: boolean }) {
           >
             {t}
           </span>
-          <span className="text-2xl text-violet sm:text-4xl">✦</span>
+          <span aria-hidden className="h-2 w-2 rounded-full bg-white/20 sm:h-3 sm:w-3" />
         </span>
       ))}
     </>
@@ -25,7 +25,7 @@ function Row({ items, outline }: { items: string[]; outline?: boolean }) {
 export function TechBand() {
   return (
     <div aria-hidden className="relative overflow-hidden py-14 sm:py-20">
-      <div className="-mx-[5%] w-[110%] -rotate-2 border-y border-white/[0.06] bg-ink-900/60 py-6 mask-fade-x">
+      <div className="border-y border-white/[0.06] bg-ink-900/60 py-6 mask-fade-x">
         <Marquee duration={45}>
           <Row items={rowA} />
         </Marquee>

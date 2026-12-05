@@ -1,6 +1,5 @@
 "use client";
 
-import { Brain, Cloud, CreditCard, Server, ShieldCheck, Workflow } from "lucide-react";
 import type { ReactNode } from "react";
 import { Offscreen } from "@/components/ui/Offscreen";
 import { Reveal } from "@/components/ui/Reveal";
@@ -17,7 +16,6 @@ import {
 import { cn } from "@/lib/utils";
 
 type Tile = {
-  icon: typeof Server;
   title: string;
   body: string;
   visual: ReactNode;
@@ -27,43 +25,37 @@ type Tile = {
 
 const tiles: Tile[] = [
   {
-    icon: Server,
-    title: "Backend-first engineering",
-    body: "PostgreSQL schemas designed from scratch, multi-tenant row-level security, Prisma migrations and REST APIs in NestJS and Express. The foundation every product I ship stands on.",
+    title: "Full-stack product engineering",
+    body: "PostgreSQL schemas designed from scratch with multi-tenant row-level security, REST APIs in NestJS and Express, and Next.js and React frontends on top. Each product I ship is owned end to end.",
     visual: <TerminalVisual />,
     span: "wide",
     color: "196, 255, 97",
   },
   {
-    icon: Brain,
     title: "AI & ML pipelines",
     body: "Claude, OpenAI and Gemini integrations, a real-time voice agent, plus custom YOLO, Keras and YAMNet models served through Flask inference APIs.",
     visual: <NeuralVisual />,
     color: "69, 227, 255",
   },
   {
-    icon: Cloud,
     title: "Cloud & DevOps",
     body: "Hetzner and AWS Linux servers, Nginx and Apache reverse proxies, PM2, DNS and TLS, plus EC2, RDS and VPC networking.",
     visual: <CloudVisual />,
     color: "255, 159, 67",
   },
   {
-    icon: ShieldCheck,
     title: "Secure by design",
     body: "Row-level security on every table, per-tenant key rotation, audit trails, Google OAuth, JWT and role-based access.",
     visual: <SecurityVisual />,
     color: "196, 255, 97",
   },
   {
-    icon: CreditCard,
     title: "SaaS & payments",
     body: "Stripe subscriptions with signed webhooks, Stripe Connect onboarding and payouts, and credits ledgers, verified with test clocks.",
     visual: <PaymentsVisual />,
     color: "139, 123, 255",
   },
   {
-    icon: Workflow,
     title: "Automation & real-time systems",
     body: "Queue-driven jobs on Redis and BullMQ, scheduled Playwright discovery bots, retry outboxes so no message is lost, and AI content engines that publish on their own.",
     visual: <PipelineVisual />,
@@ -76,10 +68,8 @@ export function Expertise() {
   return (
     <section id="expertise" className="relative mx-auto max-w-7xl px-5 py-28 sm:px-8 sm:py-36">
       <SectionHeading
-        index="02"
         eyebrow="What I bring"
-        title="Strengths that take ideas all the way to production."
-        highlight={["production."]}
+        title="What I bring to a product team."
         description="I'm comfortable at every layer, but I'm strongest where the hard problems live: architecture, data, AI integration and secure deployment."
       />
 
@@ -97,12 +87,6 @@ export function Expertise() {
             <SpotlightCard color={t.color} className="h-full">
               <div className={cn("flex h-full flex-col gap-6 p-6 sm:p-7", t.span === "full" && "lg:grid lg:grid-cols-[1fr_1.4fr] lg:items-center lg:gap-10")}>
                 <div>
-                  <div
-                    className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]"
-                    style={{ color: `rgb(${t.color})` }}
-                  >
-                    <t.icon size={20} />
-                  </div>
                   <h3 className="font-display text-2xl font-semibold tracking-tight text-white">{t.title}</h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-mist">{t.body}</p>
                 </div>

@@ -78,16 +78,13 @@ export function Contact() {
                 </span>
                 <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-ink-950 bg-lime" />
               </span>
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-mist">Open to opportunities</span>
+              <span className="text-sm font-medium text-white/80">Open to opportunities</span>
             </div>
           </div>
         </Reveal>
 
         <h2 className="mx-auto max-w-5xl text-center font-display text-5xl font-semibold leading-[0.98] tracking-tight text-white sm:text-7xl lg:text-[7.5rem]">
-          <SplitWords
-            text="Let's build something remarkable."
-            wordClassName={(w) => (w.startsWith("remarkable") ? "text-gradient-animated" : undefined)}
-          />
+          <SplitWords text="Let's work together." />
         </h2>
 
         <Reveal delay={0.2}>
@@ -101,7 +98,6 @@ export function Contact() {
             <Magnetic strength={0.25}>
               <a
                 href={`mailto:${profile.email}`}
-                data-cursor="Email"
                 className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-white px-7 py-5 text-base font-semibold text-ink-950 sm:text-lg"
               >
                 <span className="absolute inset-0 translate-y-full rounded-full bg-gradient-to-r from-violet to-cyan transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0" />

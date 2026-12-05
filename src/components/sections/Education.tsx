@@ -1,73 +1,54 @@
 "use client";
 
-import { Award, GraduationCap } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { certifications, education } from "@/data/resume";
+
+function ColumnLabel({ children }: { children: string }) {
+  return <h3 className="mb-2 text-sm font-medium text-mist">{children}</h3>;
+}
 
 export function Education() {
   return (
     <section id="education" className="relative mx-auto max-w-7xl px-5 py-28 sm:px-8 sm:py-36">
       <SectionHeading
-        index="06"
-        eyebrow="Education & certifications"
-        title="Grounded in computer science. Always learning."
-        highlight={["computer", "science.", "learning."]}
+        eyebrow="Education"
+        title="Computer science degree, plus ongoing AI training."
       />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="flex flex-col gap-5">
-          {education.map((e, i) => (
-            <Reveal key={e.degree} delay={i * 0.1}>
-              <SpotlightCard color="139, 123, 255">
-                <div className="p-6 sm:p-8">
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-violet/15 text-violet">
-                      <GraduationCap size={22} />
-                    </div>
-                    <div>
-                      <h3 className="font-display text-2xl font-semibold tracking-tight text-white">{e.degree}</h3>
-                      <p className="mt-1 text-sm text-mist">{e.school}</p>
-                    </div>
-                  </div>
-                  {e.courses.length > 0 && (
-                    <>
-                      <p className="mb-3 mt-6 font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">
-                        Relevant coursework
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {e.courses.map((c) => (
-                          <span key={c} className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs text-white/75">
-                            {c}
-                          </span>
-                        ))}
-                      </div>
-                    </>
-                  )}
+      <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+        <Reveal>
+          <ColumnLabel>Degrees</ColumnLabel>
+          <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+            {education.map((e) => (
+              <li key={e.degree} className="py-7">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                  <h4 className="font-display text-2xl font-semibold tracking-tight text-white">{e.degree}</h4>
+                  {e.grade && <span className="text-sm font-medium tabular-nums text-white/90">{e.grade}</span>}
                 </div>
-              </SpotlightCard>
-            </Reveal>
-          ))}
-        </div>
+                <p className="mt-1 text-sm text-mist">{e.school}</p>
+                {e.courses.length > 0 && (
+                  <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/75">
+                    <span className="text-mist">Coursework: </span>
+                    {e.courses.join(", ")}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          {certifications.map((c, i) => (
-            <Reveal key={c.title} delay={i * 0.08} className="h-full">
-              <SpotlightCard color="69, 227, 255" className="h-full">
-                <div className="flex h-full flex-col p-6">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan/10 text-cyan">
-                    <Award size={18} />
-                  </div>
-                  <h3 className="mt-5 font-display text-lg font-semibold leading-snug tracking-tight text-white">
-                    {c.title}
-                  </h3>
-                  <p className="mt-auto pt-4 text-xs text-mist">{c.issuer}</p>
-                </div>
-              </SpotlightCard>
-            </Reveal>
-          ))}
-        </div>
+        <Reveal delay={0.1}>
+          <ColumnLabel>Certifications</ColumnLabel>
+          <ul className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+            {certifications.map((c) => (
+              <li key={c.title} className="py-5">
+                <p className="font-medium leading-snug text-white">{c.title}</p>
+                <p className="mt-1 text-sm text-mist">{c.issuer}</p>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
     </section>
   );

@@ -43,7 +43,7 @@ function RotatingWord({ words, paused }: { words: string[]; paused: boolean }) {
       <AnimatePresence initial={false}>
         <motion.span
           key={words[i]}
-          className="absolute left-0 top-0 whitespace-nowrap text-gradient-animated font-medium"
+          className="absolute left-0 top-0 whitespace-nowrap font-medium text-violet"
           initial={{ y: "100%", opacity: 0 }}
           animate={{ y: "0%", opacity: 1 }}
           exit={{ y: "-100%", opacity: 0 }}
@@ -164,7 +164,7 @@ export function Hero() {
             content above it; as a separate layer the content slid down over it on scroll. */}
         <motion.div
           {...fade(1.2)}
-          className="pointer-events-auto absolute inset-x-0 bottom-0 flex items-center justify-between px-5 pb-7 font-mono text-[11px] uppercase tracking-[0.2em] text-mist sm:px-8"
+          className="pointer-events-auto absolute inset-x-0 bottom-0 flex items-center justify-between px-5 pb-7 text-xs text-mist sm:px-8"
         >
           <a href="#about" className="flex items-center gap-3 hover:text-white">
             <span className="relative flex h-9 w-5 justify-center rounded-full border border-white/20">

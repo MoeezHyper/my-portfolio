@@ -24,7 +24,6 @@ function ProjectLinks({ project, className }: { project: Project; className?: st
           href={live}
           target="_blank"
           rel="noreferrer"
-          data-cursor="Visit"
           className="group/link inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-ink-950 transition-transform hover:scale-[1.03]"
         >
           Visit live site
@@ -54,7 +53,6 @@ function ProjectMediaSlot({ project, className }: { project: Project; className?
     return (
       <a
         href={`mailto:${profile.email}?subject=${encodeURIComponent(`Demo request: ${project.title}`)}`}
-        data-cursor="Ask"
         className={cn(
           "group/demo flex items-center gap-3 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-3 transition-colors hover:border-white/30 hover:bg-white/[0.04]",
           className,
@@ -82,7 +80,6 @@ function ProjectMediaSlot({ project, className }: { project: Project; className?
           href={video}
           target="_blank"
           rel="noreferrer"
-          data-cursor="Play"
           className="relative flex h-14 w-24 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-ink-900"
         >
           {poster && <Image src={poster} alt="" fill sizes="96px" className="object-cover opacity-70" />}
@@ -304,10 +301,8 @@ export function Projects() {
     <section id="work" className="relative py-28 sm:py-36">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
-          index="04"
           eyebrow="Selected work"
           title="Products running in production."
-          highlight={["production."]}
           description="Three live Orenyx platforms, an AI voice calling agent for US trucking, the GixiAI website, an AI design SaaS and more, each built end to end."
           className="stack:mb-0"
         />
@@ -330,7 +325,7 @@ export function Projects() {
         <Reveal>
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.25em] text-mist">More work</p>
+              <p className="text-sm font-medium text-mist">More work</p>
               <h3 className="mt-3 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
                 Field service, extensions, cloud &amp; automation.
               </h3>

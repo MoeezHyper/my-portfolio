@@ -9,7 +9,6 @@ import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { TechBand } from "@/components/sections/TechBand";
-import { Cursor } from "@/components/ui/Cursor";
 import { Navbar } from "@/components/ui/Navbar";
 import { Preloader } from "@/components/ui/Preloader";
 import { profile } from "@/data/resume";
@@ -38,7 +37,6 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Preloader />
-      <Cursor />
       <Navbar />
       <div aria-hidden className="noise" />
       <main className="relative">

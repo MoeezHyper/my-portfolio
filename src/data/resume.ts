@@ -9,9 +9,9 @@ export const profile = {
   currentRole: "Full-Stack Engineer at GixiAI",
   tagline: "Full-stack engineer building multi-tenant SaaS, payments and AI integrations.",
   intro:
-    "Backend focused: I architect PostgreSQL databases and REST APIs from scratch, wire in Stripe and AI, and ship it all to production.",
+    "I build multi-tenant SaaS end to end: PostgreSQL schemas and REST APIs, Next.js frontends, Stripe billing and AI integrations, shipped to production.",
   about:
-    "Backend-focused full-stack engineer who architects PostgreSQL databases and REST APIs from scratch and ships multi-tenant SaaS to production. At GixiAI I build products for Orenyx, a US AI lead-handling platform, on Node.js, TypeScript, Next.js and PostgreSQL with row-level security.",
+    "Full-stack engineer who ships multi-tenant SaaS end to end, from PostgreSQL schemas and REST APIs to Next.js frontends. At GixiAI I build products for Orenyx, a US AI lead-handling platform, on Node.js, TypeScript, Next.js and PostgreSQL with row-level security.",
   location: "Islamabad, Pakistan",
   timezone: "Asia/Karachi",
   email: "moeezmalik03@gmail.com",
@@ -37,32 +37,24 @@ export const stats: {
   suffix: string;
   label: string;
   detail: string;
-  icon: "rocket" | "layers" | "brain";
-  color: string; // rgb triplet
 }[] = [
   {
     value: 10,
     suffix: "+",
     label: "Products live in production",
     detail: "Marketplaces, SaaS & voice agents",
-    icon: "rocket",
-    color: "196, 255, 97",
   },
   {
     value: 12,
     suffix: "+",
     label: "Projects shipped end to end",
     detail: "Full-time, freelance & internships",
-    icon: "layers",
-    color: "139, 123, 255",
   },
   {
     value: 6,
     suffix: "+",
     label: "Custom AI models trained",
     detail: "Vision & audio: YOLO, Keras, YAMNet",
-    icon: "brain",
-    color: "69, 227, 255",
   },
 ];
 
@@ -262,7 +254,7 @@ export const featuredProjects: Project[] = [
     id: "voice",
     title: "AI Voice Calling Agent for US Trucking",
     category: "Conversational AI",
-    context: "Personal SaaS · 06/2026 to 08/2026",
+    context: "Own SaaS product · 06/2026 to 08/2026",
     live: true,
     description:
       "A voice agent that phones truck drivers across the US to connect them with available work, handling each call end to end. It starts replying within 300 ms of the driver finishing speaking, close to human conversational turn-taking.",
@@ -482,7 +474,8 @@ export const skillGroups: SkillGroup[] = [
 export const education = [
   {
     degree: "BS Computer Science",
-    school: "SZABIST University Islamabad · CGPA 3.6/4.0",
+    school: "SZABIST University Islamabad",
+    grade: "CGPA 3.6 / 4.0",
     courses: [
       "Data Structures & Algorithms",
       "Database Systems",
@@ -496,6 +489,7 @@ export const education = [
   {
     degree: "O & A Levels",
     school: "The City School",
+    grade: "",
     courses: [],
   },
 ];

@@ -134,7 +134,6 @@ function TagSphere({ tags, activeGroup }: { tags: Tag[]; activeGroup: string | n
   return (
     <div
       ref={wrap}
-      data-cursor="Drag"
       className="relative aspect-square w-full touch-pan-y select-none"
     >
       <div aria-hidden className="absolute inset-[12%] rounded-full bg-gradient-to-br from-violet/15 via-transparent to-cyan/10 blur-2xl" />
@@ -167,10 +166,8 @@ export function Skills() {
   return (
     <section id="skills" className="relative mx-auto max-w-7xl px-5 py-28 sm:px-8 sm:py-36">
       <SectionHeading
-        index="05"
         eyebrow="Toolkit"
         title="The stack behind the work."
-        highlight={["stack"]}
         description="Drag the sphere, or hover a category to light up its tools."
       />
 

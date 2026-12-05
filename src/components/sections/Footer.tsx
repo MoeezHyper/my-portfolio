@@ -44,7 +44,7 @@ export function Footer() {
       <motion.p
         aria-hidden
         style={{ y, opacity }}
-        className="mt-14 select-none text-center font-display text-[19vw] font-bold leading-[0.8] tracking-[-0.05em] text-gradient"
+        className="mt-14 select-none text-center font-display text-[19vw] font-bold leading-[0.8] tracking-[-0.05em] text-white/[0.06]"
       >
         MOEEZ
       </motion.p>

@@ -20,17 +20,17 @@ export function Preloader() {
 
   useEffect(() => {
     const controls = animate(0, 100, {
-      duration: 2,
+      duration: 1,
       ease: [0.65, 0, 0.35, 1],
       onUpdate: (v) => setCount(Math.round(v)),
       onComplete: () => {
         setTimeout(() => {
           setShow(false);
           finishIntro();
-        }, 250);
+        }, 100);
       },
     });
-    const interval = setInterval(() => setWordIndex((i) => (i + 1) % words.length), 400);
+    const interval = setInterval(() => setWordIndex((i) => (i + 1) % words.length), 220);
     return () => {
       controls.stop();
       clearInterval(interval);
@@ -52,7 +52,7 @@ export function Preloader() {
             <>
               <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.25em] text-mist">
                 <span>{profile.name}</span>
-                <span>Portfolio Â© {new Date().getFullYear()}</span>
+                <span>Portfolio © {new Date().getFullYear()}</span>
               </div>
     
               <div className="flex flex-col items-start gap-4">
@@ -60,7 +60,7 @@ export function Preloader() {
                   <AnimatePresence mode="wait">
                     <motion.span
                       key={wordIndex}
-                      className="block text-gradient"
+                      className="block text-white"
                       initial={{ y: "110%" }}
                       animate={{ y: "0%" }}
                       exit={{ y: "-110%" }}
@@ -72,7 +72,7 @@ export function Preloader() {
                 </div>
                 <div className="h-px w-full max-w-md overflow-hidden bg-white/10">
                   <motion.div
-                    className="h-full bg-gradient-to-r from-violet via-cyan to-rose"
+                    className="h-full bg-white"
                     style={{ width: `${count}%` }}
                   />
                 </div>
@@ -82,7 +82,7 @@ export function Preloader() {
                 <span className="max-w-[16rem] text-sm text-mist">{profile.role}</span>
                 <span className="font-display text-7xl font-semibold tabular-nums tracking-tighter sm:text-9xl">
                   {count}
-                  <span className="text-violet">%</span>
+                  <span className="text-mist">%</span>
                 </span>
               </div>
             </>
